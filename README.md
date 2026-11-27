@@ -1,9 +1,9 @@
 <img align="right" src="https://raw.githubusercontent.com/OPATP/GTFSwizard/main/figs/GTFSwizard_logo.png" alt="GTFSwizard logo" height="180">
-##### Source version 1.2.2 (prepared: 2026-11-16)
+##### Source version 1.2.3 (prepared: 2026-11-27)
 ##### CRAN version 1.2.2
 
 [![Lifecycle: experimental](https://lifecycle.r-lib.org/articles/figures/lifecycle-experimental.svg)](https://lifecycle.r-lib.org/articles/stages.html)
-[![Development version: 1.2.2](https://img.shields.io/badge/dev%20version-1.2.2-0073B7.svg)](https://github.com/nelsonquesado/GTFSwizard)
+[![Development version: 1.2.3](https://img.shields.io/badge/dev%20version-1.2.3-0073B7.svg)](https://github.com/nelsonquesado/GTFSwizard)
 [![CRAN version: 1.2.2](https://img.shields.io/badge/CRAN-1.2.2-blue.svg)](https://CRAN.R-project.org/package=GTFSwizard)
 [![R CMD check](https://github.com/nelsonquesado/GTFSwizard/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/nelsonquesado/GTFSwizard/actions/workflows/R-CMD-check.yaml)
 [![Coverage](https://codecov.io/gh/nelsonquesado/GTFSwizard/branch/main/graph/badge.svg)](https://app.codecov.io/gh/nelsonquesado/GTFSwizard)
@@ -16,7 +16,11 @@ GTFSwizard is a set of tools for creating, exploring, and manipulating [General 
 Its main purpose is to give researchers and practitioners a straightforward way to explore and simulate changes within GTFS files, which represent public transportation schedules and geographic data. The package lets users filter data by routes, trips, stops, and time, generate spatial visualizations, and analyze transit networks, including headways, dwell times, route frequencies, travel times, corridors, and hubs. Functions are also available to delay, change the speed of, split, and merge trips and feeds. This is ongoing work, with new features planned.
 
 ## Installation
-Version **1.2.2** is available on CRAN.
+Version **1.2.2** is available on CRAN. The local source version **1.2.3**
+changes the default of `get_frequency()` to `method = "by_route"`, unifies
+frequency and duration plots through `method`, and adds public fleet, speed,
+and dwell-time plots. See [Plot Methods And Migration](#plot-methods-and-migration)
+for the deprecated plotting names and their replacements.
 
 ``` r
 # CRAN version:
@@ -127,6 +131,12 @@ GTFSwizard::explore_gtfs()
 
 <img align="middle" src="https://raw.githubusercontent.com/OPATP/GTFSwizard/main/figs/exploregtfs.png" alt="GTFSwizard interactive dashboard showing the transit network" width="700"/>
 
+`get_frequency(gtfs)` counts departures by route, direction (when available),
+and service pattern. To obtain the earlier trip-level output, request
+`get_frequency(gtfs, method = "by_trip")` explicitly. Individually scheduled
+trips contribute one departure per pattern; frequency-based trip templates
+can contribute several nominal departures.
+
 ## Service Patterns
 The concept of a `service_pattern` in GTFSwizard helps address a common limitation of GTFS: it does not identify recurring combinations of services active on a date. A pattern is the exact set of `service_id` values operating on a calendar date, independent of route.
 
@@ -148,9 +158,9 @@ GTFSwizard::get_servicepattern(for_bus_gtfs)
 #3 S          servicepattern-3               116
 ```
 
-Most analytical functions account for service patterns, including `get_frequency()` and `plot_routefrequency()`. Patterns are ordered from most frequent (a useful typical-day default) to less frequent, and route-frequency plots compare the represented patterns.
+Most analytical functions account for service patterns, including `get_frequency()` and `plot_frequency(method = "by_route")`. Patterns are ordered from most frequent (a useful typical-day default) to less frequent, and route-frequency plots compare the represented patterns.
 ```r
-GTFSwizard::get_frequency(for_bus_gtfs, method = "by_route")
+GTFSwizard::get_frequency(for_bus_gtfs)
 ## A tibble: 1,763 × 5
 #  route_id direction_id service_pattern  pattern_frequency daily.frequency
 #  <chr>           <dbl> <chr>                        <int>           <int>
@@ -163,7 +173,7 @@ GTFSwizard::get_frequency(for_bus_gtfs, method = "by_route")
 ## ℹ 1,757 more rows
 ## ℹ Use `print(n = ...)` to see more rows
 
-GTFSwizard::plot_routefrequency(for_bus_gtfs, route = for_bus_gtfs$routes$route_id[3])
+GTFSwizard::plot_frequency(for_bus_gtfs, method = "by_route", route = for_bus_gtfs$routes$route_id[3])
 ```
 
 <img align="center" src="https://raw.githubusercontent.com/OPATP/GTFSwizard/main/figs/get_routefrequency.png" alt="Scheduled route frequency by service pattern" width="700"/>
@@ -311,9 +321,9 @@ GTFSwizard::plot_frequency(for_bus_gtfs)
 ```
 <img align="center" src="https://raw.githubusercontent.com/OPATP/GTFSwizard/main/figs/plot_frequency.png" alt="Scheduled system frequency by hour" width="700"/>
 
-- Route Frequency by Hour: `plot_routefrequency()` displays a tile plot where fill is the number of scheduled trips by route, hour, and service pattern. Use `top_n` to keep large feeds readable.
+- Route Frequency by Hour: `plot_frequency(method = "by_route")` displays a tile plot where fill is the number of scheduled trips by route, hour, and service pattern. Use `top_n` to keep large feeds readable.
 ``` r
-GTFSwizard::plot_routefrequency(for_bus_gtfs, route = for_bus_gtfs$routes$route_id[4:5])
+GTFSwizard::plot_frequency(for_bus_gtfs, method = "by_route", route = for_bus_gtfs$routes$route_id[4:5])
 ```
 <img align="center" src="https://raw.githubusercontent.com/OPATP/GTFSwizard/main/figs/plot_routefrequency.png" alt="Scheduled route frequency tile plot" width="700"/>
 
@@ -323,18 +333,59 @@ GTFSwizard::plot_headways(for_bus_gtfs)
 ```
 <img align="center" src="https://raw.githubusercontent.com/OPATP/GTFSwizard/main/figs/plot_headway.png" alt="Scheduled system headway by hour" width="700"/>
 
-- Planning views: `plot_servicespan()` shows the first departure and final arrival for each route-service pattern, `plot_serviceheatmap()` summarizes departures by weekday and hour, `plot_routeduration()` shows scheduled trip-duration distributions, and `plot_servicesupply()` reports scheduled vehicle-hours.
+- Planning views: `plot_servicespan()` shows the first departure and final arrival for each route-service pattern, `plot_frequency(method = "by_weekday_hour")` summarizes departures by weekday and hour, `plot_durations()` shows scheduled trip-duration distributions, and `plot_servicesupply()` reports scheduled vehicle-hours.
 
 ``` r
 GTFSwizard::plot_servicespan(for_bus_gtfs)
-GTFSwizard::plot_serviceheatmap(for_bus_gtfs)
-GTFSwizard::plot_routeduration(for_bus_gtfs)
+GTFSwizard::plot_frequency(for_bus_gtfs, method = "by_weekday_hour")
+GTFSwizard::plot_durations(for_bus_gtfs)
 GTFSwizard::plot_servicesupply(for_bus_gtfs)
 ```
 
 <img align="center" src="https://raw.githubusercontent.com/OPATP/GTFSwizard/main/figs/plot_serviceheatmap.png" alt="Scheduled departures by weekday and hour" width="700"/>
 
 <img align="center" src="https://raw.githubusercontent.com/OPATP/GTFSwizard/main/figs/plot_servicespan.png" alt="Scheduled service span by route" width="700"/>
+
+### Plot Methods And Migration
+
+`method` selects grouping; `type` selects the supported chart for that grouping.
+The hourly frequency view remains the default. Route frequency means route by
+hour, with separate service-pattern facets, not daily route totals.
+
+| Deprecated call | Replacement |
+| --- | --- |
+| `plot_routefrequency(gtfs)` | `plot_frequency(gtfs, method = "by_route")` |
+| `plot_serviceheatmap(gtfs)` | `plot_frequency(gtfs, method = "by_weekday_hour")` |
+| `plot_routeduration(gtfs)` | `plot_durations(gtfs, method = "by_route")` |
+
+The old functions still work but warn and name their replacements.
+`plot_headways(gtfs, method = "by_route")` shows route-direction mean headways.
+
+| Function | Supported methods | Chart |
+| --- | --- | --- |
+| `plot_frequency()` | `by_hour` (default), `by_route`, `by_weekday_hour` | Hourly bars/line, route-hour tiles, weekday-hour tiles |
+| `plot_durations()` | `by_route` (default), `by_trip` | Route boxplots or trip-template histogram |
+| `plot_headways()` | `by_hour` (default), `by_route` | Hourly lines or route-direction points |
+| `plot_fleet()` | `by_hour` (default), `by_route`, `peak` | Hourly maxima, route-direction maxima, or three highest hourly maxima |
+| `plot_speeds()` | `by_route` (default), `by_trip` | Weighted histogram of speed summaries |
+| `plot_dwelltimes()` | `by_route` (default), `by_hour`, `by_trip` | Weighted histogram of mean dwell-time summaries |
+
+For frequency plots, `type` is `line` for `by_hour` and `heatmap` for the other
+methods. For durations it is `boxplot` for `by_route` and `histogram` for
+`by_trip`. Omit `type` to choose automatically. Speed and dwell plots currently
+support `type = "histogram"` only. `max_patterns` limits displayed patterns
+where applicable, without editing the source feed.
+
+```r
+GTFSwizard::plot_fleet(for_rail_gtfs, method = "by_hour")
+GTFSwizard::plot_speeds(for_rail_gtfs, method = "by_route")
+GTFSwizard::plot_dwelltimes(for_rail_gtfs, method = "by_hour")
+```
+
+`plot_fleet()` counts simultaneous scheduled trips, whereas
+`plot_servicesupply()` sums scheduled vehicle-hours. Fleet estimates exclude
+layovers, deadheading, spare vehicles, and block assignments. Speed and dwell
+histograms show weighted summaries; see their help for units and weights.
 
 ## Editing
 GTFSwizard provides functions to edit GTFS data directly.

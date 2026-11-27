@@ -1043,7 +1043,7 @@ utils::globalVariables(c(
   "day_of_month", "departure", "departure_filter", "departure_time", "mid_dwelltime",
   "distance", "dupe", "edge_paths", "edges", "end_date", "ends",
   "exception_type", "first_day_of_month", "frequency", "from_stop_id",
-  "geometry", "headway", "headway.minutes", "median", "na.omit",
+  "geometry", "headway", "headway.minutes", "hour", "count", "median", "na.omit",
   "name", "name.ends", "name.starts", "net.fleet", "new.trip_id",
   "pattern_frequency", "route_id", "service_id", "service_pattern",
   "setNames", "setTxtProgressBar", "shape_dist_traveled", "shape_id",

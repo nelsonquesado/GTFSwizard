@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "gtfswizard",
+  "version": "0.1.0",
+  "description": "Analyze scheduled public transit from GTFS feeds with GTFSwizard.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "GTFSwizard",
+        "shortDescription": "Analyze and compare GTFS schedules",
+        "longDescription": "Inspect public transit schedules, calculate service metrics on a chosen date, and compare GTFS scenarios.",
+        "developerName": "Nelson Quesado",
+        "category": "Productivity",
+        "logo": "./assets/GTFSwizard_logo.png",
+        "composerIcon": "./assets/GTFSwizard_logo.png",
+        "defaultPrompt": [
+          "Show me the active service dates in the Fortaleza rail example.",
+          "Compare scheduled service in these two GTFS feeds."
+        ]
+      }
+    }
+  }
+}

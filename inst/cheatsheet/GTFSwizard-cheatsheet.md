@@ -1,6 +1,7 @@
 # GTFSwizard Cheat Sheet
 
-Compact workflow reference for GTFSwizard 1.2.2.
+Compact workflow reference for GTFSwizard 1.2.3.
+Updated 2026-11-27; development documentation for the plotting API revision.
 
 ## 1. Load Or Create A Feed
 
@@ -86,6 +87,11 @@ get_fleet(gtfs)
 get_1stdeparture(gtfs)
 ```
 
+`get_frequency(gtfs)` defaults to route, direction (when present), and service
+pattern counts. Use `get_frequency(gtfs, method = "by_trip")` explicitly for
+departures per trip template. Scheduled trips contribute one departure per
+pattern; frequency-based templates may contribute several nominal departures.
+
 Check each help page for its observational unit. Common methods include
 `by_trip`, `by_route`, `by_hour`, and `detailed`.
 
@@ -93,18 +99,32 @@ Check each help page for its observational unit. Common methods include
 
 ```r
 plot_frequency(gtfs)
-plot_routefrequency(gtfs)
+plot_frequency(gtfs, method = "by_route")
 plot_headways(gtfs)
 plot_servicespan(gtfs, top_n = 20)
-plot_serviceheatmap(gtfs)
+plot_frequency(gtfs, method = "by_weekday_hour")
 plot_servicesupply(gtfs, top_n = 20)
-plot_routeduration(gtfs, top_n = 20)
+plot_durations(gtfs, top_n = 20)
+plot_fleet(gtfs, method = "by_hour")
+plot_speeds(gtfs, method = "by_route")
+plot_dwelltimes(gtfs, method = "by_hour")
 plot_calendar(gtfs, facet_by_year = TRUE)
 ```
 
 These functions return `ggplot2` objects and can be customized with regular
 `ggplot2` layers. In `plot_calendar()`, dates without active service are shown
 as `0` trips or `"No service"`, depending on the fill mode.
+
+`plot_routefrequency()`, `plot_serviceheatmap()`, and `plot_routeduration()`
+are deprecated; use the frequency methods and `plot_durations()` above.
+Fleet counts simultaneous trips, not vehicle-hours or a complete vehicle
+requirement. Speed and dwell histograms show weighted summary observations.
+
+Frequency defaults to `method = "by_hour"`; durations default to `by_route`.
+Headways support `by_hour` and `by_route`. Fleet supports `by_hour`, `by_route`,
+and `peak`. Speeds support `by_route` and `by_trip`; dwell supports `by_route`,
+`by_hour`, and `by_trip`. Omit `type` for automatic chart selection; speed
+and dwell plots currently support histograms only.
 
 ## 6. Find Corridors And Hubs
 

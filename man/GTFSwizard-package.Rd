@@ -21,6 +21,18 @@ a standard GTFS zip archive.
 Validator, either on an original archive or on an exported feed object.
 }
 
+\section{Plotting methods}{
+
+\code{\link[=plot_frequency]{plot_frequency()}} supports system hourly, route-hour, and weekday-hour
+views through \code{method}. \code{\link[=plot_durations]{plot_durations()}} shows route-level boxplots or
+trip-template histograms. \code{\link[=plot_headways]{plot_headways()}} supports hourly and route-level
+views. \code{\link[=plot_fleet]{plot_fleet()}}, \code{\link[=plot_speeds]{plot_speeds()}}, and \code{\link[=plot_dwelltimes]{plot_dwelltimes()}} are public
+plotting functions also reused by the dashboard. Fleet counts simultaneous
+trips, whereas \code{\link[=plot_servicesupply]{plot_servicesupply()}} measures scheduled vehicle-hours.
+\code{\link[=plot_routefrequency]{plot_routefrequency()}}, \code{\link[=plot_serviceheatmap]{plot_serviceheatmap()}}, and \code{\link[=plot_routeduration]{plot_routeduration()}}
+are deprecated wrappers; their help pages identify the replacement calls.
+}
+
 \section{Example feeds}{
 
 \link{for_rail_gtfs} is a compact feed suitable for examples. \link{for_bus_gtfs}

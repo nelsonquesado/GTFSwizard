@@ -28,8 +28,10 @@ test_that("AMB calendar keeps every date with a bounded pattern legend", {
 
 test_that("dense AMB service plots bound displayed patterns without filtering the feed", {
   original_dates <- bcn_bus_gtfs$dates_services
-  for(fun in c("plot_routefrequency", "plot_headways", "plot_routeduration", "plot_servicesupply")){
-    expect_no_warning(p <- do.call(fun, list(gtfs = bcn_bus_gtfs, max_patterns = 3L)))
+  for(fun in c("plot_frequency", "plot_headways", "plot_durations", "plot_servicesupply")){
+    args <- list(gtfs = bcn_bus_gtfs, max_patterns = 3L)
+    if(fun == "plot_frequency") args$method <- "by_route"
+    expect_no_warning(p <- do.call(fun, args))
     expect_lte(length(unique(p$data$service_pattern)), 3L)
     expect_no_warning(ggplot2::ggplot_build(p))
   }
@@ -45,7 +47,7 @@ test_that("services without active dates do not create missing-weight plots", {
   g$calendar <- dplyr::bind_rows(g$calendar, inactive)
   g <- as_wizardgtfs(unclass(g), build_shapes = FALSE)
   expect_equal(nrow(g$trips), 2L)
-  expect_no_warning(frequency <- get_frequency(g))
+  expect_no_warning(frequency <- get_frequency(g, "by_trip"))
   expect_identical(frequency$trip_id, "T1")
   expect_true(all(is.finite(frequency$pattern_frequency)))
   expect_no_warning(p <- plot_frequency(g))

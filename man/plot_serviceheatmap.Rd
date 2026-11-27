@@ -10,16 +10,26 @@ plot_serviceheatmap(gtfs)
 \item{gtfs}{A GTFS object.}
 }
 \value{
-A `ggplot` object. Each tile is a weekday-hour combination and its
-  fill is the mean number of scheduled trip departures per active date.
+A \code{ggplot} object. Each tile is a weekday-hour combination and its
+fill is the mean number of scheduled trip departures per active date.
 }
 \description{
+Deprecated. Use \code{\link[=plot_frequency]{plot_frequency()}} with
+\code{method = "by_weekday_hour"}.
+}
+\details{
 Creates a heatmap of average scheduled departures on active service dates.
 }
 \examples{
-plot_serviceheatmap(for_rail_gtfs)
+plot_frequency(for_rail_gtfs, method = "by_weekday_hour")
 
 }
 \references{
-[GTFS Schedule Reference](https://gtfs.org/documentation/schedule/reference/)
+\href{https://gtfs.org/documentation/schedule/reference/}{GTFS Schedule Reference}
 }
+\seealso{
+Other deprecated plotting functions:
+\code{\link[=plot_routeduration]{plot_routeduration()}},
+\code{\link[=plot_routefrequency]{plot_routefrequency()}}
+}
+\concept{deprecated plotting functions}

@@ -13,6 +13,16 @@
 #' [validate_gtfs()] can run the external MobilityData Canonical GTFS Schedule
 #' Validator, either on an original archive or on an exported feed object.
 #'
+#' @section Plotting methods:
+#' [plot_frequency()] supports system hourly, route-hour, and weekday-hour
+#' views through `method`. [plot_durations()] shows route-level boxplots or
+#' trip-template histograms. [plot_headways()] supports hourly and route-level
+#' views. [plot_fleet()], [plot_speeds()], and [plot_dwelltimes()] are public
+#' plotting functions also reused by the dashboard. Fleet counts simultaneous
+#' trips, whereas [plot_servicesupply()] measures scheduled vehicle-hours.
+#' [plot_routefrequency()], [plot_serviceheatmap()], and [plot_routeduration()]
+#' are deprecated wrappers; their help pages identify the replacement calls.
+#'
 #' @section Example feeds:
 #' [for_rail_gtfs] is a compact feed suitable for examples. [for_bus_gtfs]
 #' supports larger-network checks and demonstrations.

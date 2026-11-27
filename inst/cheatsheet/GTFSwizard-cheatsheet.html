@@ -8,7 +8,8 @@
 </head>
 <body>
 <h1>GTFSwizard Cheat Sheet</h1>
-<p>Compact workflow reference for GTFSwizard 1.2.2.</p>
+<p>Compact workflow reference for GTFSwizard 1.2.3.</p>
+<p>Updated 2026-11-27; development documentation for the plotting API revision.</p>
 <h2>1. Load Or Create A Feed</h2>
 <pre><code class="language-r">library(GTFSwizard)
 
@@ -88,21 +89,40 @@ get_distances(gtfs)
 get_fleet(gtfs)
 get_1stdeparture(gtfs)
 </code></pre>
+<p><code>get_frequency(gtfs)</code> defaults to route, direction (when present), and service
+pattern counts. Use <code>get_frequency(gtfs, method = &quot;by_trip&quot;)</code> explicitly for
+departures per trip template. Scheduled trips contribute one departure per
+pattern; frequency-based templates may contribute several nominal departures.</p>
 <p>Check each help page for its observational unit. Common methods include
 <code>by_trip</code>, <code>by_route</code>, <code>by_hour</code>, and <code>detailed</code>.</p>
 <h2>5. Plot Planning Indicators</h2>
 <pre><code class="language-r">plot_frequency(gtfs)
-plot_routefrequency(gtfs)
+plot_frequency(gtfs, method = "by_route")
 plot_headways(gtfs)
 plot_servicespan(gtfs, top_n = 20)
-plot_serviceheatmap(gtfs)
+plot_frequency(gtfs, method = "by_weekday_hour")
 plot_servicesupply(gtfs, top_n = 20)
-plot_routeduration(gtfs, top_n = 20)
+plot_durations(gtfs, top_n = 20)
+plot_fleet(gtfs, method = "by_hour")
+plot_speeds(gtfs, method = "by_route")
+plot_dwelltimes(gtfs, method = "by_hour")
 plot_calendar(gtfs, facet_by_year = TRUE)
 </code></pre>
 <p>These functions return <code>ggplot2</code> objects and can be customized with regular
 <code>ggplot2</code> layers. In <code>plot_calendar()</code>, dates without active service are shown
 as <code>0</code> trips or <code>&quot;No service&quot;</code>, depending on the fill mode.</p>
+<p><code>plot_routefrequency()</code>, <code>plot_serviceheatmap()</code>, and
+<code>plot_routeduration()</code> are deprecated; use the frequency methods and
+<code>plot_durations()</code> above. Fleet counts simultaneous trips, not
+vehicle-hours or a complete vehicle requirement. Speed and dwell histograms
+show weighted summary observations.</p>
+<p>Frequency defaults to <code>method = "by_hour"</code>; durations default to
+<code>by_route</code>. Headways support <code>by_hour</code> and <code>by_route</code>.
+Fleet supports <code>by_hour</code>, <code>by_route</code>, and <code>peak</code>.
+Speeds support <code>by_route</code> and <code>by_trip</code>; dwell supports
+<code>by_route</code>, <code>by_hour</code>, and <code>by_trip</code>. Omit
+<code>type</code> for automatic chart selection; speed and dwell plots currently
+support histograms only.</p>
 <h2>6. Find Corridors And Hubs</h2>
 <pre><code class="language-r">get_corridor(gtfs, i = 0.01, min_length = 1500)
 plot_corridor(gtfs, i = 0.01, min_length = 1500)

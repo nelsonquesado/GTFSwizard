@@ -348,10 +348,10 @@ test_that("frequency rows are expanded with an exclusive end time", {
   expect_equal(sum(frequency$daily.frequency), 4)
 })
 
-test_that("get defaults, aliases, and direction groupings are consistent", {
+test_that("explicit trip methods, aliases, and direction groupings are consistent", {
   feed <- minimal_feed()
   getters <- list(
-    get_frequency(feed),
+    get_frequency(feed, "by_trip"),
     get_headways(feed),
     get_distances(feed),
     get_durations(feed),

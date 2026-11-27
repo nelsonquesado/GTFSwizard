@@ -1,3 +1,34 @@
+# GTFSwizard 1.2.3
+
+## Development revision (2026-11-27)
+
+* Plotting methods now share metric-based entry points: `plot_frequency()`
+  supports `by_hour`, `by_route`, and `by_weekday_hour`; `plot_durations()`
+  supports `by_route` and `by_trip`.
+  `plot_routefrequency()`, `plot_serviceheatmap()`, and `plot_routeduration()`
+  remain available as deprecated wrappers that warn and name their replacements.
+* `plot_headways()` adds an explicit `method` and a route-direction view,
+  preserving its hourly default and positional `max_patterns` argument.
+* Added public `plot_fleet()`, `plot_speeds()`, and `plot_dwelltimes()` functions.
+  The dashboard reuses these functions. Help distinguishes simultaneous active
+  trips from vehicle-hours and describes histogram observational units and weights.
+* Plot methods reject unsupported method/type combinations explicitly.
+  Single-observation frequency, headway, and fleet plots retain points without
+  adding empty line layers that can break Plotly conversion.
+* Updated help, migration tables, runnable vignette examples, cheat sheets,
+  README and the pkgdown website for the plotting API. Original plot names
+  remain exported for compatibility and issue deprecation warnings.
+
+## Earlier development changes
+
+* `get_frequency()` now defaults to `method = "by_route"`, counting departures
+  by route, direction (when available), and service pattern. Invalid methods
+  warn and use the same default. To preserve the previous output, request
+  `method = "by_trip"` explicitly.
+* The `by_trip` documentation now distinguishes individually scheduled trips
+  (one departure per active pattern) from frequency-based trip templates
+  (potentially multiple nominal departures per pattern).
+
 # GTFSwizard 1.2.2
 
 * `filter_area()` selects trips serving a polygon or bounding box. Crops check

@@ -1,17 +1,51 @@
-#' Plot System Frequency by Hour
+#' Plot Scheduled Departure Frequency
 #'
 #' Shows the distribution and weighted mean of scheduled trip departures by
 #' hour. Service-pattern date counts provide the weights.
 #'
+#' @details
+#' `by_hour` sums routes and directions before averaging over service patterns,
+#' with zero departures included in represented hours. `by_route` counts
+#' departures per route and hour, combines directions, and facets by service
+#' pattern; it does not show daily route totals. `by_weekday_hour` averages
+#' departures per active service date for each weekday-hour combination.
+#' `max_patterns` restricts the displayed route view only, not either system
+#' average. Plotting does not modify the source feed.
+#'
 #' @param gtfs A GTFS object.
+#' @param method Grouping: `"by_hour"` (system hourly weighted means),
+#'   `"by_route"` (route-hour tiles, faceted by service pattern), or
+#'   `"by_weekday_hour"` (weekday-hour averages per active service date).
+#' @param type Optional chart type: `"line"` for `by_hour`, or `"heatmap"`
+#'   for the other methods. `NULL` selects the appropriate type.
+#' @param route Optional route IDs, used only with `method = "by_route"`.
+#' @param top_n Maximum routes displayed with `method = "by_route"`.
+#' @param max_patterns Maximum patterns displayed with `method = "by_route"`;
+#'   use `Inf` for all. Does not restrict hourly or weekday-hour averages.
 #' @return A `ggplot` object.
 #'
 #' @examples
 #' plot_frequency(for_rail_gtfs)
+#' plot_frequency(for_rail_gtfs, method = "by_route")
+#' plot_frequency(for_rail_gtfs, method = "by_weekday_hour")
 #'
 #' @seealso [GTFSwizard::get_frequency()]
+#' @md
 #' @export
-plot_frequency <- function(gtfs){
+plot_frequency <- function(gtfs, method = "by_hour", type = NULL,
+                           route = NULL, top_n = 25L, max_patterns = 12L){
+  method <- match.arg(method, c("by_hour", "by_route", "by_weekday_hour"))
+  expected_type <- if(method == "by_hour") "line" else "heatmap"
+  if(!is.null(type) && !identical(type, expected_type)){
+    gw_stop("`method = \"", method, "\"` requires `type = \"", expected_type, "\"`.")
+  }
+  if(!is.null(route) && method != "by_route"){
+    gw_stop("`route` is only supported with `method = \"by_route\"`.")
+  }
+  if(method == "by_route"){
+    return(plot_frequency_by_route(gtfs, route, top_n, max_patterns))
+  }
+  if(method == "by_weekday_hour") return(plot_frequency_by_weekday_hour(gtfs))
   colors <- gtfswizard_colors()
   data <- GTFSwizard::get_frequency(gtfs, method = "detailed") |>
     dplyr::mutate(hour = as.numeric(hour)) |>
@@ -44,9 +78,9 @@ plot_frequency <- function(gtfs){
       width = 0.82, fill = colors[["light"]], color = "white",
       linewidth = 0.35
     ) +
-    ggplot2::geom_line(
+    (if(nrow(hourly) > 1L) ggplot2::geom_line(
       color = colors[["teal"]], linewidth = 1
-    ) +
+    ) else NULL) +
     ggplot2::geom_point(
       color = colors[["teal"]], size = 2
     ) +
@@ -71,6 +105,8 @@ plot_frequency <- function(gtfs){
 #'
 #' Creates a heatmap of scheduled departures by route, hour, and service
 #' pattern. The tile fill is the number of scheduled trips.
+#' @description Deprecated. Use [plot_frequency()] with `method = "by_route"`.
+#' @family deprecated plotting functions
 #'
 #' @param gtfs A GTFS object.
 #' @param route Optional character vector of route IDs. `NULL` includes all
@@ -81,14 +117,22 @@ plot_frequency <- function(gtfs){
 #' @return A `ggplot` object.
 #'
 #' @examples
-#' plot_routefrequency(
-#'   for_rail_gtfs,
+#' plot_frequency(
+#'   for_rail_gtfs, method = "by_route",
 #'   route = for_rail_gtfs$routes$route_id[1:2]
 #' )
 #'
 #' @seealso [GTFSwizard::get_frequency()]
+#' @md
 #' @export
 plot_routefrequency <- function(gtfs, route = NULL, top_n = 25L, max_patterns = 12L){
+  .Deprecated("plot_frequency", package = "GTFSwizard",
+              msg = 'GTFSwizard: plot_routefrequency() is deprecated; use plot_frequency(method = "by_route").')
+  plot_frequency(gtfs, method = "by_route", route = route,
+                 top_n = top_n, max_patterns = max_patterns)
+}
+
+plot_frequency_by_route <- function(gtfs, route, top_n, max_patterns){
   gw_assert_int(top_n, "top_n", lower = 1L)
   requested_routes <- route
   if(!is.null(route)){
@@ -153,19 +197,38 @@ plot_routefrequency <- function(gtfs, route = NULL, top_n = 25L, max_patterns = 
   plot
 }
 
-#' Plot System Headway by Hour
+#' Plot Scheduled Headways
 #'
 #' @param gtfs A GTFS object.
 #' @param max_patterns Maximum number of the most frequent service patterns
 #'   to display. Use `Inf` to display all patterns.
+#' @param method `"by_hour"` for system hourly means, or `"by_route"` for
+#'   route-direction-pattern mean headways.
+#' @param top_n Maximum routes displayed with `method = "by_route"`, ranked
+#'   by their largest route-direction-pattern mean headway.
 #' @return A `ggplot` object with headway in minutes.
+#' @details The hourly method shows one line per service pattern, with an
+#'   overall mean weighted by valid headway intervals and pattern date counts.
+#'   The route method shows means separately by route, direction (when present),
+#'   and service pattern. It is not an observed reliability or waiting-time measure.
 #'
 #' @examples
 #' plot_headways(for_rail_gtfs)
+#' plot_headways(for_rail_gtfs, method = "by_route")
 #'
 #' @seealso [GTFSwizard::get_headways()]
+#' @md
 #' @export
-plot_headways <- function(gtfs, max_patterns = 12L){
+plot_headways <- function(gtfs, max_patterns = 12L, method = "by_hour", top_n = 25L){
+  method <- match.arg(method, c("by_hour", "by_route"))
+  if(method == "by_route"){
+    data <- get_headways(gtfs, method = "by_route") |>
+      dplyr::filter(is.finite(.data$headway_minutes)) |>
+      limit_plot_patterns(max_patterns)
+    return(plot_route_metric(data, "headway_minutes", top_n,
+      "Scheduled Headway by Route", "Mean headway (minutes)",
+      "Each point is one route-direction-service pattern mean"))
+  }
   colors <- gtfswizard_colors()
   data <- GTFSwizard::get_headways(gtfs, method = "by_hour") |>
     dplyr::mutate(
@@ -188,6 +251,7 @@ plot_headways <- function(gtfs, max_patterns = 12L){
     gtfswizard_palette(length(unique(data$service_pattern))),
     unique(data$service_pattern)
   )
+  line_data <- plot_line_groups(data)
   ggplot2::ggplot(
     data,
     ggplot2::aes(
@@ -195,7 +259,7 @@ plot_headways <- function(gtfs, max_patterns = 12L){
       group = service_pattern
     )
   ) +
-    ggplot2::geom_line(linewidth = 1) +
+    (if(nrow(line_data)) ggplot2::geom_line(data = line_data, linewidth = 1) else NULL) +
     ggplot2::geom_point(size = 1.8) +
     ggplot2::geom_hline(
       yintercept = overall, color = colors[["coral"]],

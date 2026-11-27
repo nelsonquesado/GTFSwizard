@@ -1156,21 +1156,7 @@ explore_gtfs.wizardgtfs <- function(gtfs, plotly = FALSE){
 
     output$fleet_plot <- render_plot({
       safe_output("Fleet plot", {
-      fleet <- GTFSwizard::get_fleet(plot_gtfs(), method = "by_hour") %>%
-        dplyr::mutate(hour = as.numeric(hour)) %>%
-        dplyr::filter(is.finite(hour), is.finite(fleet))
-
-      ggplot2::ggplot(fleet, ggplot2::aes(hour, fleet, color = service_pattern, group = service_pattern)) +
-        ggplot2::geom_line(linewidth = 1) +
-        hour_scale(fleet$hour) +
-        ggplot2::labs(
-          title = "Scheduled Fleet by Hour",
-          subtitle = "Each line is one service pattern",
-          x = "Scheduled clock hour",
-          y = "Simultaneously active scheduled trips (vehicles)",
-          color = "Service pattern"
-        ) +
-        theme_gtfswizard()
+      GTFSwizard::plot_fleet(plot_gtfs(), method = "by_hour", max_patterns = Inf)
       })
     })
     output$fleet_plot_ui <- shiny::renderUI({
@@ -1180,20 +1166,7 @@ explore_gtfs.wizardgtfs <- function(gtfs, plotly = FALSE){
 
     output$speed_plot <- render_plot({
       safe_output("Speed plot", {
-      speed <- GTFSwizard::get_speeds(dashboard_gtfs(), method = "by_route") %>%
-        dplyr::filter(
-          is.finite(average.speed), is.finite(trips),
-          is.finite(pattern_frequency)
-        )
-      ggplot2::ggplot(speed, ggplot2::aes(average.speed, weight = trips * pattern_frequency)) +
-        ggplot2::geom_histogram(fill = gtfswizard_colors()[["blue"]], color = "white", bins = 25) +
-        ggplot2::labs(
-          title = "Scheduled Route Speed Distribution",
-          subtitle = "Each observation is a route-service pattern summary",
-          x = "Average scheduled speed (km/h)",
-          y = "Weighted route-pattern observations"
-        ) +
-        theme_gtfswizard()
+      GTFSwizard::plot_speeds(dashboard_gtfs(), method = "by_route")
       })
     }, interactive = FALSE)
 
@@ -1206,7 +1179,7 @@ explore_gtfs.wizardgtfs <- function(gtfs, plotly = FALSE){
     })
 
     output$service_heatmap_plot <- render_plot({
-      safe_output("Weekday-hour plot", GTFSwizard::plot_serviceheatmap(dashboard_gtfs()))
+      safe_output("Weekday-hour plot", GTFSwizard::plot_frequency(dashboard_gtfs(), method = "by_weekday_hour"))
     })
 
     output$service_span_plot <- render_plot({
@@ -1224,27 +1197,14 @@ explore_gtfs.wizardgtfs <- function(gtfs, plotly = FALSE){
 
     output$dwell_plot <- render_plot({
       safe_output("Dwell-time plot", {
-      dwell_time <- GTFSwizard::get_dwelltimes(dashboard_gtfs(), method = "by_hour") %>%
-        dplyr::filter(
-          is.finite(average.dwelltime), is.finite(trips),
-          is.finite(pattern_frequency)
-        )
-      ggplot2::ggplot(dwell_time, ggplot2::aes(average.dwelltime, weight = trips * pattern_frequency)) +
-        ggplot2::geom_histogram(fill = gtfswizard_colors()[["coral"]], color = "white", bins = 25) +
-        ggplot2::labs(
-          title = "Scheduled Dwell Time Distribution",
-          subtitle = "Each observation is a route-hour-service pattern summary",
-          x = "Average scheduled dwell time (seconds)",
-          y = "Weighted route-hour observations"
-        ) +
-        theme_gtfswizard()
+      GTFSwizard::plot_dwelltimes(dashboard_gtfs(), method = "by_hour")
       })
     }, interactive = FALSE)
 
     output$route_duration_plot <- render_plot({
       safe_output("Route-duration plot", {
-      GTFSwizard::plot_routeduration(
-        plot_gtfs(),
+      GTFSwizard::plot_durations(
+        plot_gtfs(), method = "by_route",
         top_n = as.integer(value_or(input$route_duration_top_n, 15L)),
         max_patterns = Inf
       )
@@ -1369,8 +1329,8 @@ explore_gtfs.wizardgtfs <- function(gtfs, plotly = FALSE){
     output$route_frequency_plot <- render_plot({
       safe_output("Route-frequency plot", {
       g <- plot_gtfs()
-      GTFSwizard::plot_routefrequency(
-        g,
+      GTFSwizard::plot_frequency(
+        g, method = "by_route",
         top_n = as.integer(value_or(input$route_frequency_top_n, 25L)),
         max_patterns = Inf
       )

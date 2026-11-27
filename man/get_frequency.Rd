@@ -4,13 +4,14 @@
 \alias{get_frequency}
 \title{Calculate Scheduled Service Frequency}
 \usage{
-get_frequency(gtfs, method = "by_trip")
+get_frequency(gtfs, method = "by_route")
 }
 \arguments{
 \item{gtfs}{A GTFS object.}
 
-\item{method}{One of `"by_trip"`, `"by_route"`, `"by_shape"`, `"by_stop"`,
-or `"detailed"`. Legacy dotted values remain accepted.}
+\item{method}{One of `"by_route"` (the default), `"by_trip"`, `"by_shape"`,
+`"by_stop"`, or `"detailed"`. Legacy dotted values remain accepted. An
+invalid method warns and falls back to `"by_route"`.}
 }
 \value{
 A tibble whose observational unit depends on `method`:
@@ -27,9 +28,17 @@ Counts trip departures by route, shape, stop, or hour. Trips referenced by
 `frequencies.txt` are expanded using the period's inclusive `start_time`,
 exclusive `end_time`, and `headway_secs`, as required by GTFS.
 }
+\details{
+The default counts daily departures by route, direction (when present), and
+service pattern. Use `method = "by_trip"` explicitly to count departures per
+trip template and service pattern. An individually scheduled trip contributes
+one departure. A trip referenced by `frequencies.txt` can contribute multiple
+departures. These are nominal departures when `exact_times = 0`.
+}
 \examples{
-get_frequency(for_rail_gtfs, "by_route")
+get_frequency(for_rail_gtfs)
 get_frequency(for_rail_gtfs, "detailed")
+get_frequency(for_rail_gtfs, "by_trip")
 
 }
 \references{

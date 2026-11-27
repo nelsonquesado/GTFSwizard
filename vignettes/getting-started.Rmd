@@ -57,6 +57,22 @@ head(gtfs$routes)
 head(gtfs$stops)
 ```
 
+## Plot an included feed
+
+Plots use metric-based entry points. `method` selects the grouping; the chart
+type is selected automatically unless an explicit supported `type` is given.
+
+```{r}
+plot_frequency(gtfs, method = "by_route", top_n = 5)
+plot_durations(gtfs, method = "by_route", top_n = 5)
+```
+
+`plot_frequency(gtfs)` retains the system hourly view. Use `method =
+"by_weekday_hour"` for weekday-hour averages. `plot_fleet()`, `plot_speeds()`,
+and `plot_dwelltimes()` are available both directly in R and in the dashboard.
+See the [service-analysis guide](service-analysis.html#choosing-a-plot) for
+units, weights, method choices, and migration from the deprecated names.
+
 ## Read an existing feed
 
 `read_gtfs()` reads a GTFS zip archive and validates its required tables,

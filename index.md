@@ -6,11 +6,11 @@ title: GTFSwizard
 
 # GTFSwizard
 
-##### Source version 1.2.2 (prepared: 2026-11-16)
+##### Source version 1.2.3 (prepared: 2026-11-27)
 ##### CRAN version 1.2.2
 
 [![Lifecycle: experimental](https://lifecycle.r-lib.org/articles/figures/lifecycle-experimental.svg)](https://lifecycle.r-lib.org/articles/stages.html)
-[![Development version: 1.2.2](https://img.shields.io/badge/dev%20version-1.2.2-0073B7.svg)](https://github.com/nelsonquesado/GTFSwizard)
+[![Development version: 1.2.3](https://img.shields.io/badge/dev%20version-1.2.3-0073B7.svg)](https://github.com/nelsonquesado/GTFSwizard)
 [![CRAN version: 1.2.2](https://img.shields.io/badge/CRAN-1.2.2-blue.svg)](https://CRAN.R-project.org/package=GTFSwizard)
 [![R CMD check](https://github.com/nelsonquesado/GTFSwizard/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/nelsonquesado/GTFSwizard/actions/workflows/R-CMD-check.yaml)
 [![Coverage](https://codecov.io/gh/nelsonquesado/GTFSwizard/branch/main/graph/badge.svg)](https://app.codecov.io/gh/nelsonquesado/GTFSwizard)
@@ -44,13 +44,19 @@ remotes::install_github(
   with [`read_gtfs()`](reference/read_gtfs.html). Check the original archive
   against the GTFS specification with [`validate_gtfs()`](reference/validate_gtfs.html).
 - **Analyze service:** calculate frequency, headways, dwell time, duration,
-  speed, fleet requirements, service span, corridors, and hubs.
+  speed, simultaneous active trips, service span, corridors, and hubs.
 - **Build scenarios:** filter routes, services, dates, stops, and time windows;
   then delay, split, merge, or edit scheduled trips.
 - **Explore visually:** use [`explore_gtfs()`](reference/explore_gtfs.html) for
   interactive maps, planning indicators, service plots, editing, and export.
 
 ## Quick Start
+
+Plots use metric-based functions: `plot_frequency()` selects hourly, route-hour,
+or weekday-hour views through `method`; `plot_durations()` groups trip durations.
+`plot_fleet()`, `plot_speeds()`, and `plot_dwelltimes()` are also available outside
+the dashboard. The former `plot_routefrequency()`, `plot_serviceheatmap()`, and
+`plot_routeduration()` names remain as deprecated compatibility wrappers.
 
 The package includes Fortaleza rail and bus feeds and `bcn_bus_gtfs`, a
 historical Barcelona AMB Mobilitat bus feed with six agencies, 128 routes,
@@ -63,9 +69,16 @@ library(GTFSwizard)
 gtfs <- for_rail_gtfs
 summary(gtfs)
 
-get_frequency(gtfs, method = "by_route")
+get_frequency(gtfs)
+plot_frequency(gtfs, method = "by_route")
+plot_durations(gtfs, method = "by_route")
 plot_calendar(gtfs, fill = "service_pattern", facet_by_year = TRUE)
 ```
+
+For the plotting migration table, method choices, and examples, see the
+[service-analysis guide](articles/service-analysis.html#choosing-a-plot).
+Fleet plots count simultaneous scheduled trips; they do not include layovers,
+deadheading, spare vehicles, or block-based vehicle scheduling.
 
 Launch the dashboard from an object, or omit the object to choose a GTFS zip
 archive interactively.

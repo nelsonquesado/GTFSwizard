@@ -23,12 +23,12 @@ test_that("all public static plots return ggplot objects", {
   feed <- minimal_feed()
   expect_s3_class(plot(feed), "ggplot")
   expect_s3_class(plot_frequency(feed), "ggplot")
-  expect_s3_class(plot_routefrequency(feed), "ggplot")
+  expect_s3_class(plot_frequency(feed, method = "by_route"), "ggplot")
   expect_s3_class(plot_headways(feed), "ggplot")
   expect_s3_class(plot_calendar(feed), "ggplot")
   expect_s3_class(plot_servicespan(feed), "ggplot")
-  expect_s3_class(plot_serviceheatmap(feed), "ggplot")
-  expect_s3_class(plot_routeduration(feed), "ggplot")
+  expect_s3_class(plot_frequency(feed, method = "by_weekday_hour"), "ggplot")
+  expect_s3_class(plot_durations(feed), "ggplot")
   expect_s3_class(plot_servicesupply(feed), "ggplot")
   expect_s3_class(plot_hubs(feed, i = 1), "ggplot")
   expect_s3_class(plot_corridor(feed, i = 1, min_length = 0), "ggplot")
@@ -49,9 +49,9 @@ test_that("map plots use readable layer order, labels, and legends", {
   expect_true(all(sf::st_geometry_type(system_plot$layers[[2]]$data) == "LINESTRING"))
   expect_equal(system_plot$layers[[1]]$aes_params$size, 0.9)
 
-  route_plot <- plot_routefrequency(feed)
+  route_plot <- plot_frequency(feed, method = "by_route")
   expect_s3_class(route_plot$layers[[1]]$geom, "GeomTile")
-  selected_route_plot <- plot_routefrequency(feed, route = "R")
+  selected_route_plot <- plot_frequency(feed, method = "by_route", route = "R")
   expect_false(identical(selected_route_plot$theme$legend.position, "none"))
 
   corridors <- get_corridor(feed, i = 1, min_length = 0)
@@ -77,15 +77,15 @@ test_that("route-frequency plot limits unselected feeds to top routes", {
   feed$stop_times <- rbind(feed$stop_times, extra_stop_times)
   feed <- as_wizardgtfs(feed)
 
-  limited <- plot_routefrequency(feed, top_n = 1)
+  limited <- plot_frequency(feed, method = "by_route", top_n = 1)
   expect_equal(length(unique(limited$data$route_id)), 1)
 })
 
 test_that("planning plots identify their observational units", {
   feed <- minimal_feed()
   expect_match(plot_servicespan(feed)$labels$subtitle, "Each line")
-  expect_match(plot_serviceheatmap(feed)$labels$subtitle, "Each tile")
-  expect_match(plot_routeduration(feed)$labels$subtitle, "Each observation")
+  expect_match(plot_frequency(feed, method = "by_weekday_hour")$labels$subtitle, "Each tile")
+  expect_match(plot_durations(feed)$labels$subtitle, "Each observation")
   expect_match(plot_servicesupply(feed)$labels$subtitle, "Each bar")
 })
 

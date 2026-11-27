@@ -38,6 +38,10 @@ Static `ggplot2` charts are the default. Enable Plotly only when hover and zoom
 behavior is useful; the calendar and trip-duration boxplot remain static where
 the conversion would reduce readability.
 
+The dashboard reuses the public `plot_frequency()`, `plot_durations()`,
+`plot_fleet()`, `plot_speeds()`, and `plot_dwelltimes()` functions. These can
+also be called directly from R without opening the dashboard.
+
 ```{r, eval=FALSE}
 explore_gtfs(for_rail_gtfs, plotly = TRUE)
 ```

@@ -20,8 +20,8 @@ route_id <- for_bus_gtfs$routes$route_id[3]
 
 figures <- list(
   "plot.for_bus_gtfs.png" = plot(for_bus_gtfs),
-  "get_routefrequency.png" = plot_routefrequency(
-    for_bus_gtfs, route = route_id
+  "get_routefrequency.png" = plot_frequency(
+    for_bus_gtfs, method = "by_route", route = route_id
   ),
   "plot_calendar.png" = plot_calendar(
     for_bus_gtfs, facet_by_year = TRUE
@@ -29,10 +29,10 @@ figures <- list(
   "plot_corridor.png" = plot_corridor(for_bus_gtfs),
   "plot_hubs.png" = plot_hubs(for_bus_gtfs),
   "plot_frequency.png" = plot_frequency(for_bus_gtfs),
-  "plot_routefrequency.png" = plot_routefrequency(for_bus_gtfs),
+  "plot_routefrequency.png" = plot_frequency(for_bus_gtfs, method = "by_route"),
   "plot_headway.png" = plot_headways(for_bus_gtfs),
-  "plot_routeduration.png" = plot_routeduration(for_bus_gtfs),
-  "plot_serviceheatmap.png" = plot_serviceheatmap(for_bus_gtfs),
+  "plot_routeduration.png" = plot_durations(for_bus_gtfs),
+  "plot_serviceheatmap.png" = plot_frequency(for_bus_gtfs, method = "by_weekday_hour"),
   "plot_servicespan.png" = plot_servicespan(for_bus_gtfs),
   "plot_servicesupply.png" = plot_servicesupply(for_bus_gtfs)
 )

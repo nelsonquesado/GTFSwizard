@@ -12,20 +12,29 @@ plot_routeduration(gtfs, top_n = 20L, max_patterns = 12L)
 \item{top_n}{Maximum number of routes to display.}
 
 \item{max_patterns}{Maximum number of the most frequent service patterns
-to display. Use `Inf` to display all patterns.}
+to display. Use \code{Inf} to display all patterns.}
 }
 \value{
-A `ggplot` object. Each observation is one scheduled trip; boxes
-  summarize duration in minutes by route.
+A \code{ggplot} object. Each observation is one scheduled trip; boxes
+summarize duration in minutes by route.
 }
 \description{
+Deprecated. Use \code{\link[=plot_durations]{plot_durations()}} with \code{method = "by_route"}.
+}
+\details{
 Shows the distribution of scheduled end-to-end trip duration for the
 busiest routes.
 }
 \examples{
-plot_routeduration(for_rail_gtfs)
+plot_durations(for_rail_gtfs, method = "by_route")
 
 }
 \references{
-[FTA Evaluation Introduction](https://www.transit.dot.gov/research-innovation/evaluation-introduction)
+\href{https://www.transit.dot.gov/research-innovation/evaluation-introduction}{FTA Evaluation Introduction}
 }
+\seealso{
+Other deprecated plotting functions:
+\code{\link[=plot_routefrequency]{plot_routefrequency()}},
+\code{\link[=plot_serviceheatmap]{plot_serviceheatmap()}}
+}
+\concept{deprecated plotting functions}

@@ -88,6 +88,9 @@ plot_servicespan <- function(gtfs, top_n = 30L){
 #' Plot Average Scheduled Departures by Weekday and Hour
 #'
 #' Creates a heatmap of average scheduled departures on active service dates.
+#' @description Deprecated. Use [plot_frequency()] with
+#'   `method = "by_weekday_hour"`.
+#' @family deprecated plotting functions
 #'
 #' @param gtfs A GTFS object.
 #'
@@ -95,12 +98,19 @@ plot_servicespan <- function(gtfs, top_n = 30L){
 #'   fill is the mean number of scheduled trip departures per active date.
 #'
 #' @examples
-#' plot_serviceheatmap(for_rail_gtfs)
+#' plot_frequency(for_rail_gtfs, method = "by_weekday_hour")
 #'
 #' @references
 #' [GTFS Schedule Reference](https://gtfs.org/documentation/schedule/reference/)
+#' @md
 #' @export
 plot_serviceheatmap <- function(gtfs){
+  .Deprecated("plot_frequency", package = "GTFSwizard",
+              msg = 'GTFSwizard: plot_serviceheatmap() is deprecated; use plot_frequency(method = "by_weekday_hour").')
+  plot_frequency(gtfs, method = "by_weekday_hour")
+}
+
+plot_frequency_by_weekday_hour <- function(gtfs){
   gtfs <- ensure_wizardgtfs(gtfs)
   frequency <- get_frequency(gtfs, "detailed") |>
     dplyr::group_by(.data$service_pattern, .data$hour) |>
@@ -165,6 +175,8 @@ plot_serviceheatmap <- function(gtfs){
 #'
 #' Shows the distribution of scheduled end-to-end trip duration for the
 #' busiest routes.
+#' @description Deprecated. Use [plot_durations()] with `method = "by_route"`.
+#' @family deprecated plotting functions
 #'
 #' @param gtfs A GTFS object.
 #' @param top_n Maximum number of routes to display.
@@ -175,12 +187,19 @@ plot_serviceheatmap <- function(gtfs){
 #'   summarize duration in minutes by route.
 #'
 #' @examples
-#' plot_routeduration(for_rail_gtfs)
+#' plot_durations(for_rail_gtfs, method = "by_route")
 #'
 #' @references
 #' [FTA Evaluation Introduction](https://www.transit.dot.gov/research-innovation/evaluation-introduction)
+#' @md
 #' @export
 plot_routeduration <- function(gtfs, top_n = 20L, max_patterns = 12L){
+  .Deprecated("plot_durations", package = "GTFSwizard",
+              msg = 'GTFSwizard: plot_routeduration() is deprecated; use plot_durations(method = "by_route").')
+  plot_durations(gtfs, method = "by_route", top_n = top_n, max_patterns = max_patterns)
+}
+
+plot_durations_by_route <- function(gtfs, top_n, max_patterns){
   gw_assert_int(top_n, "top_n", lower = 1L)
   gtfs <- ensure_wizardgtfs(gtfs)
   data <- trip_duration_table(gtfs) |>
@@ -197,6 +216,7 @@ plot_routeduration <- function(gtfs, top_n = 20L, max_patterns = 12L){
       is.finite(.data$duration_minutes), .data$duration_minutes >= 0
     ) |>
     limit_plot_patterns(max_patterns)
+  if(!nrow(data)) gw_stop("no trip-duration data are available to plot.")
   route_order <- data |>
     dplyr::count(.data$route_id, sort = TRUE) |>
     utils::head(top_n)
@@ -218,7 +238,7 @@ plot_routeduration <- function(gtfs, top_n = 20L, max_patterns = 12L){
     ggplot2::labs(
       title = "Scheduled Trip Duration by Route",
       subtitle = paste(
-        "Each observation is one trip; showing the", top_n,
+        "Each observation is one trip template; showing up to", top_n,
         "routes with the most scheduled trips"
       ),
       x = "Scheduled end-to-end duration (minutes)",

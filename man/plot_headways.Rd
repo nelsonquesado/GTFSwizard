@@ -2,26 +2,39 @@
 % Please edit documentation in R/plot_.R
 \name{plot_headways}
 \alias{plot_headways}
-\title{Plot System Headway by Hour}
+\title{Plot Scheduled Headways}
 \usage{
-plot_headways(gtfs, max_patterns = 12L)
+plot_headways(gtfs, max_patterns = 12L, method = "by_hour", top_n = 25L)
 }
 \arguments{
 \item{gtfs}{A GTFS object.}
 
 \item{max_patterns}{Maximum number of the most frequent service patterns
-to display. Use `Inf` to display all patterns.}
+to display. Use \code{Inf} to display all patterns.}
+
+\item{method}{\code{"by_hour"} for system hourly means, or \code{"by_route"} for
+route-direction-pattern mean headways.}
+
+\item{top_n}{Maximum routes displayed with \code{method = "by_route"}, ranked
+by their largest route-direction-pattern mean headway.}
 }
 \value{
-A `ggplot` object with headway in minutes.
+A \code{ggplot} object with headway in minutes.
 }
 \description{
-Plot System Headway by Hour
+Plot Scheduled Headways
+}
+\details{
+The hourly method shows one line per service pattern, with an
+overall mean weighted by valid headway intervals and pattern date counts.
+The route method shows means separately by route, direction (when present),
+and service pattern. It is not an observed reliability or waiting-time measure.
 }
 \examples{
 plot_headways(for_rail_gtfs)
+plot_headways(for_rail_gtfs, method = "by_route")
 
 }
 \seealso{
-[GTFSwizard::get_headways()]
+\code{\link[=get_headways]{get_headways()}}
 }

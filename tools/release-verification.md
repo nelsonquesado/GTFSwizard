@@ -1,4 +1,72 @@
-# GTFSwizard 1.2.2 release verification
+# GTFSwizard 1.2.3 release verification
+
+## Current plotting revision (2026-11-27)
+
+Development documentation now covers the unified frequency and duration API,
+public fleet/speed/dwell plots, and three deprecated compatibility wrappers.
+Preparation dates are synchronized to 2026-11-27; the version remains 1.2.3.
+The full suite passed 508 assertions; after the single-point Plotly refinement,
+the affected plotting/dashboard subset passed 148 assertions. Both runs had
+zero failures, warnings or skips. All 54 help files passed Rd validation.
+
+R CMD check has not been run for this revision, at the maintainer's request.
+The November 18 checks, archive and hash in the historical section are not
+verification of the current plotting revision. The embedded AMB dataset
+retains all 2017-2026 dates.
+
+### Current documentation archive (2026-11-27)
+
+R CMD build completed successfully, including rebuilding all five vignettes.
+The website was rebuilt with pkgdown; preparation dates, guide links and all
+eight README/homepage badges were verified. All 54 help files passed validation.
+No R CMD check was run.
+
+Archive: `GTFSwizard_1.2.3.tar.gz` (3,758,050 bytes).
+
+SHA-256: `051af9d90215d2c57db9818529c3e2e6df5b26b03b1b7a615acd41bbc699b986`
+
+## Previous development verification (2026-11-18)
+
+Prepared locally on 2026-11-18. `get_frequency()` defaults and invalid-method
+fallbacks now use `by_route`. Callers requiring trip-template departure counts
+must request `method = "by_trip"` explicitly.
+
+macOS Tahoe 26.6.2, arm64, R 4.6.2 (2026-10-29), on 2026-11-18.
+Pandoc 3.10 and HTML Tidy 5.8.0 were configured.
+
+### Historical R CMD check results
+
+`R CMD check --as-cran --run-donttest` completed with
+**0 errors, 0 warnings and 0 notes**. The full test suite ran with
+`NOT_CRAN=true`: **436 passes, 0 failures, 0 warnings and 0 skips**.
+
+Both cheat sheets were updated after the full-check archive was built. A final
+archive was rebuilt and checked with `--as-cran --run-donttest --no-tests`,
+also with 0 errors, 0 warnings and 0 notes. The R code, tests, help and vignette
+sources are identical between the two archives. The final archive matches the
+then-current working tree, including both cheat sheets.
+
+CRAN incoming checks and system-clock verification were disabled for these
+local runs. All suggested packages were required. No Windows, Linux or R-devel
+result is claimed.
+
+All five vignettes rebuilt successfully. Both PDF and HTML manuals passed.
+The pkgdown site was rebuilt, and all 73 HTML pages passed local-link checks.
+
+### Previous archive (2026-11-18)
+
+`GTFSwizard_1.2.3.tar.gz`
+
+SHA-256: 870d22a20adbce7542cfd4cc3e9446004b6cdfa10775589b85399d617b964269
+
+Full test-check logs are in `GTFSwizard-1.2.3.Rcheck/`. Final documentation-check
+logs are in `GTFSwizard-1.2.3-docs.Rcheck/`. That archive included all five
+rendered vignettes and both updated cheat sheets. Neither check modified Git
+history or submitted a release.
+
+## Previous 1.2.2 verification history
+
+
 
 ## Latest maintainer check
 

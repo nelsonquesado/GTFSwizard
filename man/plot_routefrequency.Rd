@@ -9,28 +9,36 @@ plot_routefrequency(gtfs, route = NULL, top_n = 25L, max_patterns = 12L)
 \arguments{
 \item{gtfs}{A GTFS object.}
 
-\item{route}{Optional character vector of route IDs. `NULL` includes all
-routes after applying `top_n`.}
+\item{route}{Optional character vector of route IDs. \code{NULL} includes all
+routes after applying \code{top_n}.}
 
-\item{top_n}{Maximum number of routes to display when `route` is `NULL`.}
+\item{top_n}{Maximum number of routes to display when \code{route} is \code{NULL}.}
 
 \item{max_patterns}{Maximum number of the most frequent service patterns
-to display. Use `Inf` to display all patterns.}
+to display. Use \code{Inf} to display all patterns.}
 }
 \value{
-A `ggplot` object.
+A \code{ggplot} object.
 }
 \description{
+Deprecated. Use \code{\link[=plot_frequency]{plot_frequency()}} with \code{method = "by_route"}.
+}
+\details{
 Creates a heatmap of scheduled departures by route, hour, and service
 pattern. The tile fill is the number of scheduled trips.
 }
 \examples{
-plot_routefrequency(
-  for_rail_gtfs,
+plot_frequency(
+  for_rail_gtfs, method = "by_route",
   route = for_rail_gtfs$routes$route_id[1:2]
 )
 
 }
 \seealso{
-[GTFSwizard::get_frequency()]
+\code{\link[=get_frequency]{get_frequency()}}
+
+Other deprecated plotting functions:
+\code{\link[=plot_routeduration]{plot_routeduration()}},
+\code{\link[=plot_serviceheatmap]{plot_serviceheatmap()}}
 }
+\concept{deprecated plotting functions}

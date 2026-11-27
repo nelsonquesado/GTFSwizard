@@ -112,14 +112,22 @@ reference:
   - wizardgtfs-methods
   - plot_calendar
   - plot_frequency
-  - plot_routefrequency
+  - plot_durations
+  - plot_fleet
+  - plot_speeds
+  - plot_dwelltimes
   - plot_headways
   - plot_servicespan
-  - plot_serviceheatmap
-  - plot_routeduration
   - plot_servicesupply
   - plot_corridor
   - plot_hubs
+
+- title: Deprecated plotting functions
+  desc: Compatibility wrappers; use the replacements documented on each page.
+  contents:
+  - plot_routefrequency
+  - plot_serviceheatmap
+  - plot_routeduration
 
 - title: Explore and route interactively
   contents:

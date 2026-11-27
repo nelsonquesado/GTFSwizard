@@ -2,24 +2,56 @@
 % Please edit documentation in R/plot_.R
 \name{plot_frequency}
 \alias{plot_frequency}
-\title{Plot System Frequency by Hour}
+\title{Plot Scheduled Departure Frequency}
 \usage{
-plot_frequency(gtfs)
+plot_frequency(
+  gtfs,
+  method = "by_hour",
+  type = NULL,
+  route = NULL,
+  top_n = 25L,
+  max_patterns = 12L
+)
 }
 \arguments{
 \item{gtfs}{A GTFS object.}
+
+\item{method}{Grouping: \code{"by_hour"} (system hourly weighted means),
+\code{"by_route"} (route-hour tiles, faceted by service pattern), or
+\code{"by_weekday_hour"} (weekday-hour averages per active service date).}
+
+\item{type}{Optional chart type: \code{"line"} for \code{by_hour}, or \code{"heatmap"}
+for the other methods. \code{NULL} selects the appropriate type.}
+
+\item{route}{Optional route IDs, used only with \code{method = "by_route"}.}
+
+\item{top_n}{Maximum routes displayed with \code{method = "by_route"}.}
+
+\item{max_patterns}{Maximum patterns displayed with \code{method = "by_route"};
+use \code{Inf} for all. Does not restrict hourly or weekday-hour averages.}
 }
 \value{
-A `ggplot` object.
+A \code{ggplot} object.
 }
 \description{
 Shows the distribution and weighted mean of scheduled trip departures by
 hour. Service-pattern date counts provide the weights.
 }
+\details{
+\code{by_hour} sums routes and directions before averaging over service patterns,
+with zero departures included in represented hours. \code{by_route} counts
+departures per route and hour, combines directions, and facets by service
+pattern; it does not show daily route totals. \code{by_weekday_hour} averages
+departures per active service date for each weekday-hour combination.
+\code{max_patterns} restricts the displayed route view only, not either system
+average. Plotting does not modify the source feed.
+}
 \examples{
 plot_frequency(for_rail_gtfs)
+plot_frequency(for_rail_gtfs, method = "by_route")
+plot_frequency(for_rail_gtfs, method = "by_weekday_hour")
 
 }
 \seealso{
-[GTFSwizard::get_frequency()]
+\code{\link[=get_frequency]{get_frequency()}}
 }

@@ -5,8 +5,9 @@
 #' exclusive `end_time`, and `headway_secs`, as required by GTFS.
 #'
 #' @param gtfs A GTFS object.
-#' @param method One of `"by_trip"`, `"by_route"`, `"by_shape"`, `"by_stop"`,
-#'   or `"detailed"`. Legacy dotted values remain accepted.
+#' @param method One of `"by_route"` (the default), `"by_trip"`, `"by_shape"`,
+#'   `"by_stop"`, or `"detailed"`. Legacy dotted values remain accepted. An
+#'   invalid method warns and falls back to `"by_route"`.
 #'
 #' @return A tibble whose observational unit depends on `method`:
 #'   \describe{
@@ -17,17 +18,25 @@
 #'     \item{`"detailed"`}{`route_id`, optional `direction_id`, departure `hour`, `service_pattern`, `pattern_frequency`, and `frequency`.}
 #'   }
 #'
+#' @details
+#' The default counts daily departures by route, direction (when present), and
+#' service pattern. Use `method = "by_trip"` explicitly to count departures per
+#' trip template and service pattern. An individually scheduled trip contributes
+#' one departure. A trip referenced by `frequencies.txt` can contribute multiple
+#' departures. These are nominal departures when `exact_times = 0`.
+#'
 #' @examples
-#' get_frequency(for_rail_gtfs, "by_route")
+#' get_frequency(for_rail_gtfs)
 #' get_frequency(for_rail_gtfs, "detailed")
+#' get_frequency(for_rail_gtfs, "by_trip")
 #'
 #' @references
 #' [GTFS Schedule Reference](https://gtfs.org/documentation/schedule/reference/#frequenciestxt)
 #' @seealso [GTFSwizard::get_headways()]
 #' @export
-get_frequency <- function(gtfs, method = "by_trip"){
-  choices <- c("by_trip", "by_route", "by_shape", "by_stop", "detailed")
-  method <- normalize_method(method, choices, "by_trip")
+get_frequency <- function(gtfs, method = "by_route"){
+  choices <- c("by_route", "by_trip", "by_shape", "by_stop", "detailed")
+  method <- normalize_method(method, choices, "by_route")
   gtfs <- ensure_wizardgtfs(gtfs)
   starts <- trip_instance_starts(gtfs)
   if(method == "by_stop"){
