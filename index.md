@@ -46,7 +46,9 @@ remotes::install_github(
 - **Analyze service:** calculate frequency, headways, dwell time, duration,
   speed, simultaneous active trips, service span, corridors, and hubs.
 - **Build scenarios:** filter routes, services, dates, stops, and time windows;
-  then delay, split, merge, or edit scheduled trips.
+  then delay, split, merge, or edit scheduled trips. Use
+  [`set_speed()`](reference/set_speed.html) for an absolute running speed in
+  km/h, or [`edit_speed()`](reference/edit_speed.html) for a speed multiplier.
 - **Explore visually:** use [`explore_gtfs()`](reference/explore_gtfs.html) for
   interactive maps, planning indicators, service plots, editing, and export.
 

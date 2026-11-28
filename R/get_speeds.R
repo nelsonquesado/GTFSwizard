@@ -20,7 +20,8 @@
 #' get_speeds(for_rail_gtfs, "by_route")
 #' get_speeds(for_rail_gtfs, "by_trip")
 #'
-#' @seealso [GTFSwizard::get_distances()], [GTFSwizard::get_durations()]
+#' @seealso [GTFSwizard::set_speed()], [GTFSwizard::edit_speed()],
+#'   [GTFSwizard::get_distances()], [GTFSwizard::get_durations()]
 #' @export
 get_speeds <- function(gtfs, method = "by_trip", trips = "all",
                        distance_method = c("shapes", "straight")){

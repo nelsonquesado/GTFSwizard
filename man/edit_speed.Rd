@@ -37,5 +37,6 @@ edited <- edit_speed(
 
 }
 \seealso{
-[GTFSwizard::get_speeds()], [GTFSwizard::get_durations()]
+[GTFSwizard::set_speed()], [GTFSwizard::get_speeds()],
+  [GTFSwizard::get_durations()]
 }

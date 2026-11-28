@@ -112,12 +112,28 @@ stop_ids <- gtfs$stops$stop_id[1:3]
 
 delayed <- delay_trip(gtfs, trip = trip_ids, duration = 300)
 faster <- edit_speed(gtfs, trips = trip_ids, stops = stop_ids, factor = 1.2)
+fixed_speed <- set_speed(gtfs, speed = 30, trips = trip_ids, stops = stop_ids)
 fixed_dwell <- set_dwelltime(
   gtfs, duration = 30, trips = trip_ids, stops = stop_ids
 )
 scaled_dwell <- edit_dwelltime(
   gtfs, trips = trip_ids, stops = stop_ids, factor = 1.5
 )
+```
+
+`set_speed()` and `set_dwelltime()` set absolute values; `edit_speed()` and
+`edit_dwelltime()` multiply the existing values. For `set_speed()`, `speed`
+is in km/h and applies to each selected segment's running time, excluding
+dwell. The first departure and dwell times are preserved while later calls
+shift. A segment is selected when either endpoint is in `stops`.
+
+The `distance_method` argument uses the same `"shapes"` or `"straight"`
+geometry as `get_speeds()`. Missing endpoint times are skipped. Selected
+segments with known times need finite distances. Running times are rounded
+to seconds, with a minimum of one second for positive distances.
+
+```{r}
+head(get_speeds(fixed_speed, method = "detailed"))
 ```
 
 `duration` is expressed in seconds. A speed or dwell-time `factor` is a

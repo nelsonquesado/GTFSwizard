@@ -20,9 +20,12 @@ and implemented rules. No reported errors is not a certification.
 
 ## Inspect or repair the input
 
-`read_gtfs(path, repair = "none")` checks the input without legacy reference
-cleanup. The default records reference repairs in `repair_report()`. Use
-`repair_gtfs()` on the original tables to explicitly request time corrections.
+`read_gtfs(path)` defaults to `repair = "none"` and checks the input without
+legacy reference cleanup. Invalid references or short trips produce an error.
+To request historical cleanup explicitly, use `read_gtfs(path, repair = "legacy")`
+and inspect `repair_report()` on the returned feed. This default is specific to
+`read_gtfs()`; `as_wizardgtfs()` and `create_gtfs()` retain their legacy cleanup
+defaults. Use `repair_gtfs()` on the original tables to request time corrections.
 
 ```{r}
 feed <- GTFSwizard::for_rail_gtfs

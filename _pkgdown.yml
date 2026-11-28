@@ -103,6 +103,7 @@ reference:
   - delay_trip
   - split_trip
   - edit_speed
+  - set_speed
   - set_dwelltime
   - edit_dwelltime
 

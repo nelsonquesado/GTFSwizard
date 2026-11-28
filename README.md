@@ -47,6 +47,11 @@ The package website organizes the documentation by workflow:
 ## Basics
 Use `read_gtfs()` to read an existing feed, `as_wizardgtfs()` to convert a GTFS list, and `create_gtfs()` to build and validate a feed from data frames. Each function returns a `wizardgtfs` object.
 
+`read_gtfs()` defaults to `repair = "none"`. It validates references and
+trip records without removing or creating reference records. Request
+`repair = "legacy"` explicitly for historical cleanup, then inspect
+`repair_report()` on the returned feed.
+
 `read_gtfs()` also accepts UTF-16LE and UTF-16BE text files, converting them
 to UTF-8 in a temporary copy without changing the original archive. Set
 `quiet = FALSE` to see a warning listing the converted files.
@@ -392,6 +397,8 @@ GTFSwizard provides functions to edit GTFS data directly.
 The `delay_trip()` function allows users to apply a delay to specific trips.
 The `split_trip()` function divides a trip into valid consecutive parts. Trips can be split into `split + 1` approximately equal parts, or at selected internal stop IDs using the `stops` argument. Each boundary stop is retained in both adjacent parts; supply either `split` or `stops`, not both. This can be useful for analyzing partial routes or for simulating route adjustments.
 The `edit_speed()` function adjusts the travel speeds between stops in a GTFS dataset by modifying trip durations based on a specified speed multiplier. It allows selective adjustments for specific trips and stops or applies changes globally.
+The `set_speed()` function sets an absolute segment running speed in km/h. Like `edit_speed()`, it preserves dwell times and shifts downstream calls. Use `distance_method = "shapes"` (default) or `"straight"` to choose the segment geometry. Whole-second rounding can slightly change the achieved speed.
+
 The `set_dwelltime()` function overwrites selected dwell times while retaining arrival at each edited stop and shifting downstream times. The trip end time may therefore change. The `edit_dwelltime()` function scales selected dwell times and applies the same downstream propagation.
 The `merge_gtfs()` function combines two GTFS files, allowing for the integration of distinct GTFS datasets into a single dataset.
 
@@ -410,6 +417,9 @@ split_at_stop_gtfs <- GTFSwizard::split_trip(for_bus_gtfs, trip = trip_id, stops
 
 # Merge two GTFS files into one
 merged_gtfs <- GTFSwizard::merge_gtfs(for_bus_gtfs, for_rail_gtfs)
+
+# Set segment running speeds to 30 km/h
+GTFSwizard::set_speed(for_rail_gtfs, speed = 30)
 
 # Double the speed of all trips
 faster_gtfs <- GTFSwizard::edit_speed(for_rail_gtfs, factor = 2)

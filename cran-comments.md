@@ -9,10 +9,20 @@ aggregation. Explicit `method = "by_trip"` calls retain their behavior. NEWS,
 help, examples, the cheat sheets and the service-analysis vignette explain the
 migration and trip-template departure counts for frequency-based feeds.
 
+The development revision changes the `read_gtfs()` default to `repair = "none"`.
+Historical reference cleanup requires explicit `repair = "legacy"`. Conversion
+and construction defaults are unchanged.
+
 The development revision also consolidates frequency and duration plotting
 methods, adds public fleet, speed and dwell-time plots, and reuses those plots
 in the dashboard. Three previous plotting names remain as deprecated wrappers
 with explicit replacement warnings; their plotting behavior is retained.
+
+The development revision adds `set_speed()` for absolute segment running speeds
+in km/h. It shares downstream time propagation with `edit_speed()`, preserves
+dwell during normal edits, and supports existing shape/straight distance methods.
+The reference, guides, README, cheat sheets and local site document both speed
+operations and their rounding and time-wrapping behavior.
 
 The license and maintainer are unchanged.
 
@@ -60,3 +70,29 @@ and the website. The embedded AMB calendar remains complete (2017-2026).
 The documentation-only refresh rebuilt all five vignettes and the source
 archive successfully with R CMD build. The refreshed archive is 3,758,050 bytes.
 This build is not an R CMD check result.
+
+## Import repair default verification (2026-11-27)
+
+Targeted import, UTF-16, file-dialog and integrity tests passed after changing
+the `read_gtfs()` default to `repair = "none"`. Missing-stop and short-trip
+regressions cover strict errors and explicit legacy cleanup. The input archive
+checksum is preserved. No R CMD check was run for this change.
+
+The updated read-function help, getting-started and validation guides, homepage
+and NEWS pages were rebuilt locally. The pkgdown reference index and read-function
+Rd validation passed.
+
+## Absolute speed-setting verification (2026-11-27)
+
+The full test suite passed 561 assertions, with 0 failures, 0 errors, 0 warnings
+and 0 skips after adding `set_speed()` and shared speed-time propagation.
+Coverage includes absolute running speeds, shape and straight distances,
+trip/stop selection, dwell preservation, input row order, repeated stops,
+frequency templates, missing/zero distances, input validation and time wrapping.
+The refactored `edit_speed()` matched the previous implementation in 40 cases.
+
+All 55 help files passed Rd validation and the pkgdown reference index passed.
+R CMD build completed with all five rendered vignettes. The archive matches
+the current R, help, test, vignette and installed-documentation sources.
+The rebuilt local site passed local-link checks across 78 HTML pages.
+No R CMD check was run for this revision.

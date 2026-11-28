@@ -57,6 +57,14 @@ head(gtfs$routes)
 head(gtfs$stops)
 ```
 
+## Set or scale scheduled speeds
+
+Use `set_speed(gtfs, speed = 30)` to set an absolute segment running speed
+in km/h. Use `edit_speed(gtfs, factor = 1.2)` to multiply the existing speed.
+Both preserve dwell during normal downstream propagation. The
+[editing guide](filtering-editing.html#edit-scheduled-times) covers trip/stop
+selection, distance methods, rounding, and extreme time adjustments.
+
 ## Plot an included feed
 
 Plots use metric-based entry points. `method` selects the grouping; the chart
@@ -74,6 +82,11 @@ See the [service-analysis guide](service-analysis.html#choosing-a-plot) for
 units, weights, method choices, and migration from the deprecated names.
 
 ## Read an existing feed
+
+`read_gtfs()` defaults to `repair = "none"`. It validates references and
+trip records without removing or creating reference records. Request
+`repair = "legacy"` explicitly for historical cleanup, then inspect
+`repair_report()` on the returned feed.
 
 `read_gtfs()` reads a GTFS zip archive and validates its required tables,
 fields, identifiers, sequences, dates, and times according to package rules.

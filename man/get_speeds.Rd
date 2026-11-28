@@ -39,5 +39,6 @@ get_speeds(for_rail_gtfs, "by_trip")
 
 }
 \seealso{
-[GTFSwizard::get_distances()], [GTFSwizard::get_durations()]
+[GTFSwizard::set_speed()], [GTFSwizard::edit_speed()],
+  [GTFSwizard::get_distances()], [GTFSwizard::get_durations()]
 }

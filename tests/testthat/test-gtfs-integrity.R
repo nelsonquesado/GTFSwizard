@@ -68,7 +68,7 @@ test_that("placeholder stops warn when coordinates default to zero", {
   expect_true(all(placeholders$stop_lon == 0))
 })
 
-test_that("reading filters trips with fewer than two stop-time records", {
+test_that("reading requires explicit opt-in to remove short trips", {
   feed <- minimal_feed()
   feed$trips <- rbind(feed$trips, feed$trips[1, ])
   feed$trips$trip_id[3] <- "T_bad"
@@ -78,9 +78,12 @@ test_that("reading filters trips with fewer than two stop-time records", {
   feed$dates_services <- NULL
   class(feed) <- c("gtfs", "list")
   gtfsio::export_gtfs(feed, path = path)
+  on.exit(unlink(path))
 
+  expect_error(read_gtfs(path), "two stop-time records")
+  expect_error(read_gtfs(path, repair = "none"), "two stop-time records")
   expect_warning(
-    cleaned <- read_gtfs(path),
+    cleaned <- read_gtfs(path, repair = "legacy"),
     "removed 1 trip\\(s\\) with fewer than two stop-time records"
   )
   expect_s3_class(cleaned, "wizardgtfs")

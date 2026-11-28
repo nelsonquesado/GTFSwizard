@@ -2,6 +2,13 @@
 
 ## Development revision (2026-11-27)
 
+* Added `set_speed()` to set an absolute in-vehicle segment speed in km/h,
+  using the same trip/stop selection and downstream propagation as `edit_speed()`.
+  Shape-based and straight-line distances follow the existing distance API.
+  Set and scale operations share speed propagation, as the dwell-time pair does.
+* `read_gtfs()` now defaults to `repair = "none"`. Reference cleanup requires
+  explicit `repair = "legacy"`; the default reports invalid input as errors.
+  `as_wizardgtfs()` and `create_gtfs()` keep their existing defaults.
 * Plotting methods now share metric-based entry points: `plot_frequency()`
   supports `by_hour`, `by_route`, and `by_weekday_hour`; `plot_durations()`
   supports `by_route` and `by_trip`.

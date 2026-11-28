@@ -4,13 +4,7 @@
 \alias{read_gtfs}
 \title{Read a GTFS Feed}
 \usage{
-read_gtfs(
-  file_path = NULL,
-  files = NULL,
-  quiet = TRUE,
-  repair = c("legacy", "none"),
-  ...
-)
+read_gtfs(file_path = NULL, files = NULL, quiet = TRUE, repair = "none", ...)
 }
 \arguments{
 \item{file_path}{Optional path to a GTFS \code{.zip} archive. When omitted in an
@@ -20,7 +14,9 @@ interactive session, a file-selection window opens.}
 
 \item{quiet}{Logical. Suppress importer messages and UTF-16 conversion warnings.}
 
-\item{repair}{Reference cleanup policy passed to \code{\link[=as_wizardgtfs]{as_wizardgtfs()}}.}
+\item{repair}{Reference cleanup policy passed to \code{\link[=as_wizardgtfs]{as_wizardgtfs()}}. The default
+\code{"none"} validates the feed without reference cleanup. Explicitly request
+\code{"legacy"} to enable historical cleanup and inspect \code{\link[=repair_report]{repair_report()}}.}
 
 \item{...}{Additional arguments passed to \code{\link[gtfsio:import_gtfs]{gtfsio::import_gtfs()}}, including
 the legacy argument \code{file.path}.}

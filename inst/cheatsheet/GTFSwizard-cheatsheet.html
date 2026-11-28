@@ -133,7 +133,14 @@ plot_hubs(gtfs, i = 0.05)
 <p>Increase <code>i</code> to retain more corridor or hub candidates. Decrease it to focus
 on a smaller highest-ranked share.</p>
 <h2>7. Edit A Feed</h2>
-<pre><code class="language-r">edit_speed(
+<p><code>set_speed()</code> sets segment running speed in km/h; <code>edit_speed()</code>
+multiplies existing speed. This parallels <code>set_dwelltime()</code> and
+<code>edit_dwelltime()</code> for dwell time. Speed setters preserve dwell during
+normal propagation and round running times to seconds. Extreme edits follow
+the package's time-wrapping rules.</p>
+<pre><code class="language-r">set_speed(gtfs, speed = 30, trips = gtfs$trips$trip_id[1:2])
+
+edit_speed(
   gtfs,
   trips = gtfs$trips$trip_id[1:2],
   stops = &quot;all&quot;,

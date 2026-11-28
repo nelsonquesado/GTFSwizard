@@ -1,6 +1,34 @@
 # GTFSwizard 1.2.3 release verification
 
-## Current plotting revision (2026-11-27)
+## Absolute speed-setting verification (2026-11-27)
+
+The full test suite passed 561 assertions, with 0 failures, 0 errors, 0 warnings
+and 0 skips after adding `set_speed()` and shared speed-time propagation.
+Coverage includes absolute running speeds, shape and straight distances,
+trip/stop selection, dwell preservation, input row order, repeated stops,
+frequency templates, missing/zero distances, input validation and time wrapping.
+The refactored `edit_speed()` matched the previous implementation in 40 cases.
+
+All 55 help files passed Rd validation and the pkgdown reference index passed.
+R CMD build completed with all five rendered vignettes. The archive matches
+the current R, help, test, vignette and installed-documentation sources.
+The rebuilt local site passed local-link checks across 78 HTML pages.
+No R CMD check was run for this revision.
+
+The current local archive is `GTFSwizard_1.2.3.tar.gz`.
+SHA-256: 214972a6bdb10ba42d42e581ac26ee497b364767b53c56c9e4461b8361d52ddd
+
+## Import repair default (2026-11-27)
+
+`read_gtfs()` now defaults to `repair = "none"`. Historical reference cleanup
+requires explicit `repair = "legacy"`. The defaults of `as_wizardgtfs()` and
+`create_gtfs()` are unchanged. Targeted GTFS-integrity, UTF-16, file-dialog and
+repair-default tests passed without failures or unexpected warnings. Regression
+coverage checks rejection of missing stops and short trips, explicit opt-in
+cleanup, repair reporting, and preservation of the input ZIP checksum.
+No R CMD check was run for this change.
+
+## Earlier plotting revision (2026-11-27)
 
 Development documentation now covers the unified frequency and duration API,
 public fleet/speed/dwell plots, and three deprecated compatibility wrappers.
@@ -135,3 +163,7 @@ workflow, which builds and deploys on a push to `main`.
 
 Direct app access to the other project conversations failed. Relevant earlier
 requirements were recovered through personal-context retrieval.
+
+The updated read-function help, getting-started and validation guides, homepage
+and NEWS pages were rebuilt locally. The pkgdown reference index and read-function
+Rd validation passed.

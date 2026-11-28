@@ -141,7 +141,14 @@ on a smaller highest-ranked share.
 
 ## 7. Edit A Feed
 
+`set_speed()` sets segment running speed in km/h; `edit_speed()` multiplies
+existing speed. This parallels `set_dwelltime()` and `edit_dwelltime()` for
+dwell time. Speed setters preserve dwell during normal propagation and round
+running times to seconds. Extreme edits follow the package's time-wrapping rules.
+
 ```r
+set_speed(gtfs, speed = 30, trips = gtfs$trips$trip_id[1:2])
+
 edit_speed(
   gtfs,
   trips = gtfs$trips$trip_id[1:2],

@@ -23,61 +23,61 @@
 #'   factor = 1.25
 #' )
 #'
-#' @seealso [GTFSwizard::get_speeds()], [GTFSwizard::get_durations()]
+#' @seealso [GTFSwizard::set_speed()], [GTFSwizard::get_speeds()],
+#'   [GTFSwizard::get_durations()]
 #' @export
 edit_speed <- function(gtfs, trips = "all", stops = "all", factor){
   if(!is.numeric(factor) || length(factor) != 1L || is.na(factor) || factor <= 0){
     gw_stop("`factor` must be one positive numeric value.")
   }
+  update_speed_times(gtfs, trips, stops, function(travel, calls) round(travel / factor))
+}
+
+update_speed_times <- function(gtfs, trips, stops, transform){
   gtfs <- ensure_wizardgtfs(gtfs)
   trips <- resolve_selection_ids(trips, gtfs$trips$trip_id, "trip")
   stops <- resolve_selection_ids(stops, gtfs$stops$stop_id, "stop")
 
   stop_times <- gtfs$stop_times
-  stop_times$.row <- seq_len(nrow(stop_times))
-  stop_times <- stop_times[order(stop_times$trip_id, stop_times$stop_sequence), ]
+  row_order <- order(stop_times$trip_id, stop_times$stop_sequence)
+  stop_times <- stop_times[row_order, , drop = FALSE]
   arrival <- gtfs_time_to_seconds(stop_times$arrival_time)
   departure <- gtfs_time_to_seconds(stop_times$departure_time)
-
-  groups <- split(seq_len(nrow(stop_times)), stop_times$trip_id)
-  edited_groups <- list()
-  for(index in groups){
-    if(!stop_times$trip_id[index[1L]] %in% trips || length(index) < 2L){
-      next
-    }
-    segment <- index[-1L]
-    previous <- index[-length(index)]
-    travel <- arrival[segment] - departure[previous]
-    edit <- (stop_times$stop_id[segment] %in% stops |
-      stop_times$stop_id[previous] %in% stops) &
-      !is.na(travel)
-    if(any(edit & travel < 0)){
-      gw_stop("selected segments contain arrival before the previous departure.")
-    }
-    if(any(edit)){
-      edited_groups[[length(edited_groups) + 1L]] <- index
-    }
-    delta <- rep(0, length(index))
-    segment_position <- seq_along(index)[-1L]
-    delta[segment_position[edit]] <- round(travel[edit] / factor) - travel[edit]
-    cumulative <- cumsum(delta)
-    arrival[index] <- arrival[index] + cumulative
-    departure[index] <- departure[index] + cumulative
+  size <- nrow(stop_times)
+  from <- if(size >= 2L){
+    which(stop_times$trip_id[-size] == stop_times$trip_id[-1L])
+  } else integer()
+  to <- from + 1L
+  travel <- arrival[to] - departure[from]
+  selected <- stop_times$trip_id[from] %in% trips &
+    (stop_times$stop_id[from] %in% stops | stop_times$stop_id[to] %in% stops) &
+    !is.na(travel)
+  if(any(selected & travel < 0)){
+    gw_stop("selected segments contain arrival before the previous departure.")
   }
 
-  for(index in edited_groups){
-    wrapped <- wrap_trip_to_next_service_day(arrival[index], departure[index])
-    arrival[index] <- wrapped$arrival
-    departure[index] <- wrapped$departure
+  delta <- rep(0, size)
+  delta[to[selected]] <- transform(
+    travel[selected], stop_times[from[selected], c("trip_id", "stop_sequence"), drop = FALSE]
+  ) - travel[selected]
+  groups <- split(seq_len(size), stop_times$trip_id)
+  edited_trips <- unique(stop_times$trip_id[to[selected]])
+  for(index in groups){
+    shift <- cumsum(delta[index])
+    arrival[index] <- arrival[index] + shift
+    departure[index] <- departure[index] + shift
+    if(stop_times$trip_id[index[1L]] %in% edited_trips){
+      wrapped <- wrap_trip_to_next_service_day(arrival[index], departure[index])
+      arrival[index] <- wrapped$arrival
+      departure[index] <- wrapped$departure
+    }
   }
 
   valid <- !is.na(arrival)
   stop_times$arrival_time[valid] <- seconds_to_gtfs_time(arrival[valid])
   valid <- !is.na(departure)
   stop_times$departure_time[valid] <- seconds_to_gtfs_time(departure[valid])
-  stop_times <- stop_times[order(stop_times$.row), ]
-  stop_times$.row <- NULL
-  gtfs$stop_times <- tibble::as_tibble(stop_times)
+  gtfs$stop_times <- tibble::as_tibble(stop_times[order(row_order), , drop = FALSE])
   gtfs
 }
 
